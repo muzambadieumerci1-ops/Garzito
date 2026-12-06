@@ -98,6 +98,12 @@ function sauvegarder() {
   try { localStorage.setItem("assistant_memoire", JSON.stringify(memoire)); } catch (e) {}
 }
 
+// ===== Clé IA (gardée seulement dans ce téléphone) =====
+let cleApi = "";
+try { cleApi = localStorage.getItem("assistant_cle") || ""; } catch (e) {}
+const MODELE = "gemini-flash-lite-latest"; // si Google change le nom, modifie seulement cette ligne
+let historiqueIA = [];
+
 // ===== Affichage =====
 const chat = document.getElementById("chat");
 const etat = document.getElementById("etat");
@@ -158,6 +164,50 @@ function faireRecherche(sujet) {
   window.open("https://www.google.com/search?q=" + encodeURIComponent(sujet), "_blank");
 }
 
+// ===== IA (Gemini) =====
+async function demanderIA(question) {
+  etat.textContent = "Je réfléchis...";
+  const contexte = "Tu t'appelles " + memoire.nomAssistant + ", un assistant vocal. " +
+    (memoire.nomUtilisateur ? "Tu parles à " + memoire.nomUtilisateur + ". " : "") +
+    "Réponds en français, en 2 ou 3 phrases courtes, sans mise en forme, comme à l'oral." +
+    (memoire.savoirs.length ? " Voici ce que l'utilisateur t'a appris : " + memoire.savoirs.join(". ") + "." : "");
+
+  historiqueIA.push({ role: "user", parts: [{ text: question }] });
+  historiqueIA = historiqueIA.slice(-8);
+  while (historiqueIA.length && historiqueIA[0].role === "model") historiqueIA.shift();
+
+  try {
+    const rep = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODELE + ":generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": cleApi },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: contexte }] },
+        contents: historiqueIA
+      })
+    });
+    if (!rep.ok) {
+      historiqueIA.pop();
+      etat.textContent = "";
+      if (rep.status === 400 || rep.status === 403) parler("Ma clé IA est refusée. Vérifie-la, ou écris « oublie ma clé » puis donne-moi la bonne.");
+      else if (rep.status === 429) parler("Trop de demandes pour le moment. Réessaie dans une minute.");
+      else if (rep.status === 404) parler("Le modèle IA est introuvable. Le nom du modèle a sans doute changé chez Google.");
+      else parler("L'IA ne répond pas (erreur " + rep.status + ").");
+      return;
+    }
+    const data = await rep.json();
+    const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+    const texte = parts ? parts.map(p => p.text || "").join("").trim() : "";
+    etat.textContent = "";
+    if (!texte) { historiqueIA.pop(); parler("Je n'ai pas de réponse à ça."); return; }
+    historiqueIA.push({ role: "model", parts: [{ text: texte }] });
+    parler(texte);
+  } catch (err) {
+    historiqueIA.pop();
+    etat.textContent = "";
+    parler("Je n'arrive pas à joindre l'IA. Vérifie ta connexion internet.");
+  }
+}
+
 // ===== Apprentissage =====
 const MOTS_VIDES = ["le","la","les","un","une","des","du","de","et","est","sont","que","qui","quoi",
   "quel","quelle","quels","quelles","ce","qu","dans","sur","pour","par","avec","tu","je","moi","toi",
@@ -212,6 +262,25 @@ function oublierSavoir(sujet) {
 function traiter(entree) {
   const phrase = entree.toLowerCase().replace(/’/g, "'").trim();
   if (!phrase) return;
+
+  // Clé IA envoyée comme message : on la range sans l'afficher
+  const mc = entree.trim().match(/^(?:ma\s+cl[eé](?:\s+api)?(?:\s+est)?|cl[eé](?:\s+api)?)\s*[:=]?\s*(\S{20,})$/i);
+  const cleSaisie = mc ? mc[1] : (/^AIza[\w-]{20,}$/.test(entree.trim()) ? entree.trim() : "");
+  if (cleSaisie) {
+    ajouter("moi", "••••••••••");
+    cleApi = cleSaisie;
+    try { localStorage.setItem("assistant_cle", cleApi); } catch (e) {}
+    parler("Clé enregistrée dans ton téléphone. Maintenant, pose-moi n'importe quelle question.");
+    return;
+  }
+  if (/oublie ma cl[eé]/.test(phrase)) {
+    ajouter("moi", entree);
+    cleApi = "";
+    try { localStorage.removeItem("assistant_cle"); } catch (e) {}
+    parler("J'ai oublié ta clé IA.");
+    return;
+  }
+
   ajouter("moi", entree);
 
   // Réponses attendues
@@ -276,7 +345,8 @@ function traiter(entree) {
   } else {
     const savoir = chercherSavoir(phrase);
     if (savoir) parler(savoir + ".");
-    else parler("Je ne sais pas encore. Tu peux m'apprendre : dis « apprends que » suivi d'une phrase, ou « aide » pour mes commandes.");
+    else if (cleApi) demanderIA(entree);
+    else parler("Je ne sais pas encore. Tu peux m'apprendre : dis « apprends que » suivi d'une phrase. Pour que je comprenne tout, écris « clé » suivie de ta clé IA Google. Dis « aide » pour mes commandes.");
   }
 }
 
