@@ -2,390 +2,220 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14232e">
-<title>Assistant vocal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garzito</title>
 <style>
-  :root {
-    --fond: #14232e;
-    --carte: #1f3544;
-    --texte: #f3efe6;
-    --discret: #9fb3c0;
-    --accent: #f2c14e;
-    --accent-texte: #14232e;
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    background: var(--fond);
-    color: var(--texte);
-    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-    display: flex;
-    flex-direction: column;
-    padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
-  }
-  header { padding: 16px 20px 8px; }
-  header h1 { margin: 0; font-size: 1.3rem; }
-  header p { margin: 2px 0 0; color: var(--discret); font-size: 0.9rem; }
-  #chat {
-    flex: 1;
-    overflow-y: auto;
-    padding: 12px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .bulle {
-    max-width: 85%;
-    padding: 10px 14px;
-    border-radius: 16px;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-  }
-  .assistant { background: var(--carte); align-self: flex-start; border-bottom-left-radius: 4px; }
-  .moi { background: var(--accent); color: var(--accent-texte); align-self: flex-end; border-bottom-right-radius: 4px; }
-  #bas { padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
-  #micro {
-    width: 84px; height: 84px; border-radius: 50%;
-    border: none; background: var(--accent); color: var(--accent-texte);
-    font-size: 2rem; cursor: pointer;
-  }
-  #micro.ecoute { animation: pulse 1s infinite; }
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(242, 193, 78, 0.6); }
-    100% { box-shadow: 0 0 0 26px rgba(242, 193, 78, 0); }
-  }
-  #etat { color: var(--discret); font-size: 0.85rem; min-height: 1.2em; }
-  #formulaire { display: flex; gap: 8px; width: 100%; }
-  #texte {
-    flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid #35566b;
-    background: var(--carte); color: var(--texte); font-size: 1rem;
-  }
-  #envoyer {
-    padding: 0 18px; border-radius: 12px; border: none;
-    background: var(--carte); color: var(--texte); font-size: 1rem; border: 1px solid #35566b;
-  }
-  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { #micro.ecoute { animation: none; } }
+  :root { --fond:#070d1f; --bleu:#2f6bff; --jaune:#f5c518; --texte:#e8eeff; --doux:#8b97b8; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; }
+  body { background:radial-gradient(circle at 50% 30%, #101c42, var(--fond) 70%); color:var(--texte);
+         font-family:system-ui,sans-serif; display:flex; flex-direction:column; align-items:center; padding:20px 16px; }
+  h1 { font-size:1.4rem; letter-spacing:.3em; color:var(--jaune); }
+  #etat { color:var(--doux); font-size:.9rem; margin:6px 0 18px; text-align:center; min-height:1.2em; }
+  #orbe { width:150px; height:150px; border-radius:50%; border:3px solid var(--bleu); background:transparent;
+          position:relative; cursor:pointer; flex:none; display:grid; place-items:center;
+          box-shadow:0 0 30px #2f6bff55, inset 0 0 30px #2f6bff55; }
+  #orbe::before { content:""; width:60px; height:60px; border-radius:50%; background:var(--jaune);
+          box-shadow:0 0 25px var(--jaune); }
+  #orbe::after { content:""; position:absolute; inset:-14px; border-radius:50%; border:1px dashed var(--bleu); opacity:.6; }
+  #orbe.ecoute { animation:pouls 1.4s ease-in-out infinite; border-color:var(--jaune); }
+  #orbe.parle { animation:pouls .6s ease-in-out infinite; }
+  @keyframes pouls { 50% { transform:scale(1.08); box-shadow:0 0 50px #f5c51888, inset 0 0 30px #f5c51855; } }
+  @media (prefers-reduced-motion:reduce) { #orbe.ecoute,#orbe.parle { animation:none; } }
+  #journal { flex:1; width:100%; max-width:520px; overflow-y:auto; margin:20px 0 12px; display:flex; flex-direction:column; gap:8px; }
+  .m { padding:10px 14px; border-radius:14px; max-width:85%; line-height:1.4; font-size:.95rem; }
+  .moi { background:var(--bleu); align-self:flex-end; }
+  .ia { background:#16224a; border:1px solid #26366f; align-self:flex-start; }
+  form { display:flex; gap:8px; width:100%; max-width:520px; }
+  input { flex:1; padding:12px 14px; border-radius:12px; border:1px solid #26366f; background:#0d1633; color:var(--texte); font-size:1rem; }
+  input:focus-visible, button:focus-visible { outline:2px solid var(--jaune); outline-offset:2px; }
+  form button { padding:0 18px; border:none; border-radius:12px; background:var(--jaune); color:#000; font-weight:700; font-size:1rem; }
 </style>
 </head>
 <body>
-<header>
-  <h1 id="titre">Assistant vocal</h1>
-  <p>Appuie sur le micro ou écris. Dis « aide » pour voir les commandes.</p>
-</header>
-
-<div id="chat" aria-live="polite"></div>
-
-<div id="bas">
-  <div id="etat"></div>
-  <button id="micro" aria-label="Parler">🎤</button>
-  <div id="formulaire">
-    <input id="texte" type="text" placeholder="Écris ici..." autocomplete="off">
-    <button id="envoyer">Envoyer</button>
-  </div>
-</div>
+  <h1>GARZITO</h1>
+  <div id="etat">Touchez le cercle pour activer</div>
+  <button id="orbe" aria-label="Activer Garzito"></button>
+  <div id="journal"></div>
+  <form id="formulaire">
+    <input id="champ" placeholder="Écrivez ou dites « Garzito »…" autocomplete="off">
+    <button type="submit">Envoyer</button>
+  </form>
 
 <script>
-// ===== Mémoire (gardée dans le téléphone) =====
-let memoire = { nomUtilisateur: "", nomAssistant: "Garzito", savoirs: [] };
-try {
-  const sauvegarde = localStorage.getItem("assistant_memoire");
-  if (sauvegarde) memoire = Object.assign(memoire, JSON.parse(sauvegarde));
-} catch (e) {}
+const MOTS = ["garzito", "jarvis", "garsito", "garcito"];
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
 
-function sauvegarder() {
-  try { localStorage.setItem("assistant_memoire", JSON.stringify(memoire)); } catch (e) {}
+let cle = store.get("gz_cle", "");
+let memoire = store.get("gz_mem", { nom: "monsieur", faits: [] });
+let historique = [];
+let eveille = false;
+let parle = false;
+
+/* ---------- Affichage ---------- */
+function ajouter(texte, classe) {
+  const d = document.createElement("div");
+  d.className = "m " + classe;
+  d.textContent = texte;
+  $("journal").appendChild(d);
+  $("journal").scrollTop = $("journal").scrollHeight;
 }
+function etat(t) { $("etat").textContent = t; }
 
-// ===== Clé IA (gardée seulement dans ce téléphone) =====
-let cleApi = "";
-try { cleApi = localStorage.getItem("assistant_cle") || ""; } catch (e) {}
-const MODELE = "gemini-flash-lite-latest"; // si Google change le nom, modifie seulement cette ligne
-let historiqueIA = [];
-
-// ===== Affichage =====
-const chat = document.getElementById("chat");
-const etat = document.getElementById("etat");
-const titre = document.getElementById("titre");
-
-function majTitre() { titre.textContent = memoire.nomAssistant; document.title = memoire.nomAssistant; }
-
-function ajouter(qui, texte) {
-  const div = document.createElement("div");
-  div.className = "bulle " + qui;
-  div.textContent = texte;
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
-}
-
-function parler(texte) {
-  ajouter("assistant", texte);
+/* ---------- Voix ---------- */
+function dire(texte) {
+  ajouter(texte, "ia");
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
-  const voix = new SpeechSynthesisUtterance(texte);
-  voix.lang = "fr-FR";
-  speechSynthesis.speak(voix);
+  const u = new SpeechSynthesisUtterance(texte);
+  u.lang = "fr-FR";
+  const v = speechSynthesis.getVoices().find((x) => x.lang.startsWith("fr"));
+  if (v) u.voice = v;
+  u.onstart = () => { parle = true; $("orbe").classList.add("parle"); };
+  u.onend = u.onerror = () => { parle = false; $("orbe").classList.remove("parle"); };
+  speechSynthesis.speak(u);
 }
 
-// ===== Données =====
-const blagues = [
-  "Pourquoi les programmeurs aiment la nature ? Parce qu'elle a plein de bugs !",
-  "Quel est le comble pour un électricien ? De ne pas être au courant.",
-  "Pourquoi les plongeurs plongent toujours en arrière ? Parce que sinon ils tombent dans le bateau.",
-  "Que dit un zéro à un huit ? Sympa, ta ceinture !"
-];
+/* ---------- Écoute + mot d'activation ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let reco = null, actif = false;
 
-let attente = null; // "calcul", "google" ou "nom" quand l'assistant attend une réponse
+if (SR) {
+  reco = new SR();
+  reco.lang = "fr-FR";
+  reco.continuous = true;
+  reco.onresult = (e) => {
+    if (parle) return; // ne pas s'écouter soi-même
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (!e.results[i].isFinal) continue;
+      const texte = e.results[i][0].transcript.toLowerCase().trim();
+      const mot = MOTS.find((m) => texte.includes(m));
+      if (mot) {
+        const cmd = texte.split(mot).slice(1).join(" ").replace(/^[\s,.!?]+/, "").trim();
+        if (cmd) { traiter(cmd); }
+        else { eveille = true; etat("Je vous écoute…"); dire("Oui, " + memoire.nom ); }
+      } else if (eveille) {
+        eveille = false;
+        traiter(texte);
+      }
+    }
+  };
+  reco.onstart = () => { $("orbe").classList.add("ecoute"); etat("En veille : dites « Garzito »"); };
+  reco.onend = () => {
+    $("orbe").classList.remove("ecoute");
+    if (actif) setTimeout(() => { try { reco.start(); } catch (e) {} }, 300);
+  };
+  reco.onerror = (e) => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      actif = false;
+      etat("Micro refusé : autorisez-le dans les réglages du navigateur");
+    }
+  };
+}
 
-function calculer(expression) {
-  let e = expression.toLowerCase()
-    .replace(/divisé par|divise par|sur/g, "/")
-    .replace(/multiplié par|multiplie par|fois|x/g, "*")
-    .replace(/plus/g, "+")
-    .replace(/moins/g, "-")
-    .replace(/,/g, ".")
-    .replace(/\s+/g, "");
-  if (!/^[0-9+\-*/().]+$/.test(e)) return null;
+$("orbe").onclick = () => {
+  if (!SR) { etat("Ce navigateur ne gère pas la voix : utilisez Chrome"); return; }
+  if (actif) { actif = false; reco.stop(); etat("Micro coupé"); return; }
+  actif = true;
+  try { reco.start(); } catch (e) {}
+  speechSynthesis.getVoices();
+  if (!cle) dire("Bonjour. Pour que je réfléchisse, envoyez-moi votre clé Gemini en l'écrivant ci-dessous.");
+  else dire("Garzito est prêt, " + memoire.nom + ".");
+};
+
+/* ---------- Commandes locales ---------- */
+function ouvrir(url, nom) { dire("J'ouvre " + nom + "."); window.open(url, "_blank"); }
+
+function commandeLocale(t) {
+  const s = t.toLowerCase();
+
+  if (/^aiza[\w-]{20,}$/i.test(t.replace(/\s/g, "")) || /^(clé|cle)\s+/.test(s)) {
+    cle = t.replace(/^(clé|cle)\s+/i, "").replace(/\s/g, "");
+    store.set("gz_cle", cle);
+    dire("Clé enregistrée. Je suis connecté.");
+    return true;
+  }
+  let m = s.match(/je m'appelle\s+(.+)/);
+  if (m) { memoire.nom = m[1].trim(); store.set("gz_mem", memoire); dire("Enchanté, " + memoire.nom + "."); return true; }
+  m = s.match(/(?:retiens|souviens-toi)(?: que)?\s+(.+)/);
+  if (m) { memoire.faits.push(m[1].trim()); store.set("gz_mem", memoire); dire("C'est noté."); return true; }
+  if (/(oublie tout|efface la mémoire)/.test(s)) { memoire = { nom: "monsieur", faits: [] }; store.set("gz_mem", memoire); dire("Mémoire effacée."); return true; }
+
+  if (/quelle heure|l'heure/.test(s)) {
+    dire("Il est " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + "."); return true;
+  }
+  if (/quel jour|la date/.test(s)) {
+    dire("Nous sommes le " + new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + "."); return true;
+  }
+  m = s.match(/(minuteur|compte à rebours|rappelle-moi).*?(\d+)\s*(seconde|minute|heure)/);
+  if (m) {
+    const n = parseInt(m[2], 10);
+    const ms = n * (m[3] === "heure" ? 3600000 : m[3] === "minute" ? 60000 : 1000);
+    setTimeout(() => dire("Le minuteur de " + n + " " + m[3] + (n > 1 ? "s" : "") + " est terminé, " + memoire.nom + "."), ms);
+    dire("Minuteur lancé pour " + n + " " + m[3] + (n > 1 ? "s" : "") + "."); return true;
+  }
+  if (/ouvre|ouvrir|lance/.test(s)) {
+    if (s.includes("whatsapp")) { ouvrir("https://wa.me/", "WhatsApp"); return true; }
+    if (s.includes("youtube")) { ouvrir("https://www.youtube.com", "YouTube"); return true; }
+    if (s.includes("google")) { ouvrir("https://www.google.com", "Google"); return true; }
+    if (s.includes("boutique")) { ouvrir("https://muzambadieumerci1-ops.github.io/Ma-boutique/", "la boutique"); return true; }
+  }
+  return false;
+}
+
+/* ---------- Cerveau : Gemini ---------- */
+async function gemini(question) {
+  if (!cle) { dire("Je n'ai pas encore de clé. Écrivez-la dans la zone de texte."); return; }
+  etat("Je réfléchis…");
+  const systeme =
+    "Tu es Garzito, un assistant vocal inspiré de Jarvis. Réponds toujours en français, " +
+    "en 1 à 3 phrases courtes, sans markdown ni listes, avec un ton poli, vif et une pointe d'humour. " +
+    "Appelle l'utilisateur « " + memoire.nom + " ». " +
+    (memoire.faits.length ? "Faits à retenir sur lui : " + memoire.faits.join(" ; ") + "." : "");
+  historique.push({ role: "user", parts: [{ text: question }] });
+  historique = historique.slice(-12);
   try {
-    const r = Function('"use strict"; return (' + e + ")")();
-    return Number.isFinite(r) ? r : null;
-  } catch (err) { return null; }
-}
-
-function faireCalcul(expression) {
-  const r = calculer(expression);
-  if (r === null) parler("Opération invalide. Exemple : calcul 12 fois 5.");
-  else parler("Résultat : " + Math.round(r * 1e6) / 1e6);
-}
-
-function faireRecherche(sujet) {
-  parler("Je cherche « " + sujet + " » sur Google.");
-  window.open("https://www.google.com/search?q=" + encodeURIComponent(sujet), "_blank");
-}
-
-// ===== IA (Gemini) =====
-async function demanderIA(question) {
-  etat.textContent = "Je réfléchis...";
-  const contexte = "Tu t'appelles " + memoire.nomAssistant + ", un assistant vocal. " +
-    (memoire.nomUtilisateur ? "Tu parles à " + memoire.nomUtilisateur + ". " : "") +
-    "Réponds en français, en 2 ou 3 phrases courtes, sans mise en forme, comme à l'oral." +
-    (memoire.savoirs.length ? " Voici ce que l'utilisateur t'a appris : " + memoire.savoirs.join(". ") + "." : "");
-
-  historiqueIA.push({ role: "user", parts: [{ text: question }] });
-  historiqueIA = historiqueIA.slice(-8);
-  while (historiqueIA.length && historiqueIA[0].role === "model") historiqueIA.shift();
-
-  try {
-    const rep = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODELE + ":generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": cleApi },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: contexte }] },
-        contents: historiqueIA
-      })
-    });
-    if (!rep.ok) {
-      historiqueIA.pop();
-      etat.textContent = "";
-      if (rep.status === 400 || rep.status === 403) parler("Ma clé IA est refusée. Vérifie-la, ou écris « oublie ma clé » puis donne-moi la bonne.");
-      else if (rep.status === 429) parler("Trop de demandes pour le moment. Réessaie dans une minute.");
-      else if (rep.status === 404) parler("Le modèle IA est introuvable. Le nom du modèle a sans doute changé chez Google.");
-      else parler("L'IA ne répond pas (erreur " + rep.status + ").");
+    const r = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + encodeURIComponent(cle),
+      { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: systeme }] }, contents: historique }) }
+    );
+    const data = await r.json();
+    if (!r.ok) {
+      historique.pop();
+      const msg = (data.error && data.error.message) || "erreur inconnue";
+      dire(r.status === 400 || r.status === 403 ? "Ma clé semble invalide. Renvoyez-la-moi : « clé » puis la clé." : "Problème de connexion : " + msg);
       return;
     }
-    const data = await rep.json();
-    const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-    const texte = parts ? parts.map(p => p.text || "").join("").trim() : "";
-    etat.textContent = "";
-    if (!texte) { historiqueIA.pop(); parler("Je n'ai pas de réponse à ça."); return; }
-    historiqueIA.push({ role: "model", parts: [{ text: texte }] });
-    parler(texte);
-  } catch (err) {
-    historiqueIA.pop();
-    etat.textContent = "";
-    parler("Je n'arrive pas à joindre l'IA. Vérifie ta connexion internet.");
+    const rep = data.candidates[0].content.parts.map((p) => p.text).join("").replace(/[*#_`]/g, "").trim();
+    historique.push({ role: "model", parts: [{ text: rep }] });
+    dire(rep);
+  } catch (e) {
+    historique.pop();
+    dire("Je n'arrive pas à joindre internet.");
   }
 }
 
-// ===== Apprentissage =====
-const MOTS_VIDES = ["le","la","les","un","une","des","du","de","et","est","sont","que","qui","quoi",
-  "quel","quelle","quels","quelles","ce","qu","dans","sur","pour","par","avec","tu","je","moi","toi",
-  "me","mon","ma","mes","ton","ta","tes","au","aux","en","ou","il","elle","on","ca","comment",
-  "combien","pourquoi","quand","dis","sais","peux","donne","l","d","c","s","y"];
-
-function mots(texte) {
-  return texte.toLowerCase()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/)
-    .filter(w => w.length > 1 && !MOTS_VIDES.includes(w))
-    .map(w => w.replace(/s$/, ""));
+function traiter(texte) {
+  ajouter(texte, "moi");
+  if (!commandeLocale(texte)) gemini(texte);
 }
 
-function apprendre(brut) {
-  let fait = brut.trim().replace(/[.!?\s]+$/, "");
-  if (fait.length < 3) { parler("Je n'ai rien compris à apprendre. Dis par exemple : apprends que le Congo est en Afrique."); return; }
-  fait = fait.charAt(0).toUpperCase() + fait.slice(1);
-  const cle = mots(fait).join(" ");
-  if (memoire.savoirs.some(f => mots(f).join(" ") === cle)) { parler("Je le savais déjà."); return; }
-  if (memoire.savoirs.length >= 200) { parler("Ma mémoire est pleine. Demande-moi d'oublier quelque chose."); return; }
-  memoire.savoirs.push(fait);
-  sauvegarder();
-  parler("C'est noté : " + fait + ". Je sais maintenant " + memoire.savoirs.length + " chose" + (memoire.savoirs.length > 1 ? "s" : "") + ".");
-}
-
-function chercherSavoir(question) {
-  const qm = mots(question);
-  if (qm.length === 0) return null;
-  const seuil = Math.max(1, Math.ceil(qm.length / 2));
-  let meilleur = null, meilleurScore = 0;
-  for (const fait of memoire.savoirs) {
-    const fm = mots(fait);
-    const score = qm.filter(w => fm.includes(w)).length;
-    if (score > meilleurScore) { meilleurScore = score; meilleur = fait; }
+/* ---------- Saisie au clavier ---------- */
+$("formulaire").onsubmit = (e) => {
+  e.preventDefault();
+  const t = $("champ").value.trim();
+  if (!t) return;
+  $("champ").value = "";
+  if (/^AIza[\w-]{20,}$/.test(t.replace(/\s/g, ""))) { // ne pas afficher la clé dans le journal
+    commandeLocale(t); return;
   }
-  return meilleurScore >= seuil ? meilleur : null;
-}
-
-function oublierSavoir(sujet) {
-  const cles = mots(sujet);
-  if (cles.length === 0) { parler("Qu'est-ce que je dois oublier ?"); return; }
-  const avant = memoire.savoirs.length;
-  memoire.savoirs = memoire.savoirs.filter(f => !cles.every(w => mots(f).includes(w)));
-  const retires = avant - memoire.savoirs.length;
-  sauvegarder();
-  parler(retires > 0 ? "J'ai oublié " + retires + " chose" + (retires > 1 ? "s" : "") + "." : "Je ne trouve rien à oublier là-dessus.");
-}
-
-// ===== Cerveau de l'assistant =====
-function traiter(entree) {
-  const phrase = entree.toLowerCase().replace(/’/g, "'").trim();
-  if (!phrase) return;
-
-  // Clé IA envoyée comme message : on la range sans l'afficher
-  const mc = entree.trim().match(/^(?:ma\s+cl[eé](?:\s+api)?(?:\s+est)?|cl[eé](?:\s+api)?)\s*[:=]?\s*(\S{20,})$/i);
-  const cleSaisie = mc ? mc[1] : (/^AIza[\w-]{20,}$/.test(entree.trim()) ? entree.trim() : "");
-  if (cleSaisie) {
-    ajouter("moi", "••••••••••");
-    cleApi = cleSaisie;
-    try { localStorage.setItem("assistant_cle", cleApi); } catch (e) {}
-    parler("Clé enregistrée dans ton téléphone. Maintenant, pose-moi n'importe quelle question.");
-    return;
-  }
-  if (/oublie ma cl[eé]/.test(phrase)) {
-    ajouter("moi", entree);
-    cleApi = "";
-    try { localStorage.removeItem("assistant_cle"); } catch (e) {}
-    parler("J'ai oublié ta clé IA.");
-    return;
-  }
-
-  ajouter("moi", entree);
-
-  // Réponses attendues
-  if (attente === "nom") {
-    attente = null;
-    memoire.nomUtilisateur = entree.replace(/^je m'appelle\s+/i, "").trim();
-    sauvegarder();
-    parler("Enchanté " + memoire.nomUtilisateur + " ! Je m'appelle " + memoire.nomAssistant + ". Dis « aide » pour voir ce que je sais faire.");
-    return;
-  }
-  if (attente === "calcul") { attente = null; faireCalcul(phrase); return; }
-  if (attente === "google") { attente = null; faireRecherche(entree); return; }
-
-  let m;
-  // Apprentissage : apprendre, oublier, lister
-  if (/^(?:apprends|retiens|souviens[- ]toi)\b/.test(phrase)) {
-    apprendre(entree.replace(/^\s*(?:apprends|retiens|souviens[- ]toi)(?:\s+que|\s+qu['’])?\s*/i, ""));
-  } else if ((m = phrase.match(/^oublie (?:que|qu')\s*(.+)/))) {
-    oublierSavoir(m[1]);
-  } else if (phrase.includes("ce que tu sais") || phrase.includes("tes connaissances")) {
-    if (memoire.savoirs.length === 0) parler("Tu ne m'as encore rien appris. Dis : apprends que, suivi d'une phrase.");
-    else parler("Je sais " + memoire.savoirs.length + " chose" + (memoire.savoirs.length > 1 ? "s" : "") + ". " + memoire.savoirs.join(". ") + ".");
-  // Changer le nom de l'assistant
-  } else if ((m = phrase.match(/(?:appelle[- ]toi|je (?:veux )?t'appeler?|ton nom (?:est|sera))\s+(.+)/))) {
-    memoire.nomAssistant = m[1].trim().replace(/^./, c => c.toUpperCase());
-    sauvegarder(); majTitre();
-    parler("D'accord, je m'appelle maintenant " + memoire.nomAssistant + ".");
-  // Changer le nom de l'utilisateur
-  } else if ((m = phrase.match(/je m'appelle\s+(.+)/))) {
-    memoire.nomUtilisateur = m[1].trim().replace(/^./, c => c.toUpperCase());
-    sauvegarder();
-    parler("Enchanté " + memoire.nomUtilisateur + ", je m'en souviendrai.");
-  } else if (phrase.includes("oublie tout")) {
-    memoire = { nomUtilisateur: "", nomAssistant: "Garzito", savoirs: [] };
-    sauvegarder(); majTitre();
-    attente = "nom";
-    parler("J'ai tout oublié. Comment tu t'appelles ?");
-  } else if (phrase.includes("aide")) {
-    parler("Je sais : l'heure, la date, une blague, un calcul, une recherche Google, mon nom, ton nom. Tu peux aussi m'apprendre des choses : « apprends que » suivi d'une phrase, puis me poser la question plus tard. « Oublie que » suivi d'un sujet efface un souvenir, et « qu'est-ce que tu sais » les liste. Tu peux aussi dire « appelle-toi » suivi d'un nom, « je m'appelle » suivi de ton nom, « oublie tout » ou « au revoir ».");
-  } else if (phrase.includes("heure")) {
-    parler("Il est " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }));
-  } else if (phrase.includes("date") || phrase.includes("jour sommes")) {
-    parler("Nous sommes le " + new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
-  } else if (phrase.includes("blague")) {
-    parler(blagues[Math.floor(Math.random() * blagues.length)]);
-  } else if (phrase.includes("calcul")) {
-    const exp = phrase.replace(/.*calcul(?:e|er)?/, "").trim();
-    if (exp) faireCalcul(exp);
-    else { attente = "calcul"; parler("Quelle opération ? Par exemple : 12 fois 5."); }
-  } else if (phrase.includes("google") || phrase.includes("cherche")) {
-    const sujet = phrase.replace(/.*(?:google|cherche(?:r)?)/, "").trim();
-    if (sujet) faireRecherche(sujet);
-    else { attente = "google"; parler("Que cherches-tu ?"); }
-  } else if (phrase.includes("t'appelle") || phrase.includes("ton nom")) {
-    parler("Je m'appelle " + memoire.nomAssistant + ".");
-  } else if (phrase.includes("mon nom") || phrase.includes("m'appelle-je") || phrase.includes("qui suis-je") || phrase.includes("tu sais comment je")) {
-    parler("Tu t'appelles " + memoire.nomUtilisateur + ".");
-  } else if (phrase.includes("au revoir")) {
-    parler("À bientôt " + memoire.nomUtilisateur + " !");
-  } else if (phrase.includes("bonjour") || phrase.includes("salut")) {
-    parler("Bonjour " + memoire.nomUtilisateur + " ! Comment puis-je t'aider ?");
-  } else {
-    const savoir = chercherSavoir(phrase);
-    if (savoir) parler(savoir + ".");
-    else if (cleApi) demanderIA(entree);
-    else parler("Je ne sais pas encore. Tu peux m'apprendre : dis « apprends que » suivi d'une phrase. Pour que je comprenne tout, écris « clé » suivie de ta clé IA Google. Dis « aide » pour mes commandes.");
-  }
-}
-
-// ===== Écoute du micro =====
-const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
-const bouton = document.getElementById("micro");
-let reco = null;
-
-if (Reco) {
-  reco = new Reco();
-  reco.lang = "fr-FR";
-  reco.onstart = () => { bouton.classList.add("ecoute"); etat.textContent = "Je t'écoute..."; };
-  reco.onend = () => { bouton.classList.remove("ecoute"); etat.textContent = ""; };
-  reco.onerror = (e) => {
-    etat.textContent = e.error === "not-allowed"
-      ? "Micro refusé : autorise-le dans les réglages du navigateur."
-      : "Je n'ai rien entendu. Réessaie.";
-  };
-  reco.onresult = (e) => traiter(e.results[0][0].transcript);
-  bouton.onclick = () => { speechSynthesis.cancel(); try { reco.start(); } catch (err) {} };
-} else {
-  bouton.disabled = true;
-  etat.textContent = "Micro non disponible ici : utilise Chrome, ou écris ton message.";
-}
-
-// ===== Saisie au clavier =====
-const champ = document.getElementById("texte");
-function envoyerTexte() { const t = champ.value; champ.value = ""; traiter(t); }
-document.getElementById("envoyer").onclick = envoyerTexte;
-champ.addEventListener("keydown", (e) => { if (e.key === "Enter") envoyerTexte(); });
-
-// ===== Démarrage =====
-majTitre();
-if (memoire.nomUtilisateur) {
-  parler("Bonjour " + memoire.nomUtilisateur + ", je suis " + memoire.nomAssistant + ". Que veux-tu faire ?");
-} else {
-  attente = "nom";
-  parler("Bonjour, je suis " + memoire.nomAssistant + ". Comment tu t'appelles ?");
-}
+  traiter(t);
+};
 </script>
 </body>
 </html>
