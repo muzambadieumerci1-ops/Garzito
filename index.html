@@ -168,6 +168,16 @@ function commandeLocale(t) {
 }
 
 /* ---------- Cerveau : Gemini ---------- */
+const MODELES = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.0-flash"];
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function appelerGemini(modele, corps) {
+  return fetch(
+    "https://generativelanguage.googleapis.com/v1beta/models/" + modele + ":generateContent?key=" + encodeURIComponent(cle),
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) }
+  );
+}
+
 async function gemini(question) {
   if (!cle) { dire("Je n'ai pas encore de clé. Écrivez-la dans la zone de texte."); return; }
   etat("Je réfléchis…");
@@ -178,22 +188,37 @@ async function gemini(question) {
     (memoire.faits.length ? "Faits à retenir sur lui : " + memoire.faits.join(" ; ") + "." : "");
   historique.push({ role: "user", parts: [{ text: question }] });
   historique = historique.slice(-12);
+  const corps = { systemInstruction: { parts: [{ text: systeme }] }, contents: historique };
+
+  let derniere = null;
   try {
-    const r = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + encodeURIComponent(cle),
-      { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: systeme }] }, contents: historique }) }
-    );
-    const data = await r.json();
-    if (!r.ok) {
-      historique.pop();
-      const msg = (data.error && data.error.message) || "erreur inconnue";
-      dire(r.status === 400 || r.status === 403 ? "Ma clé semble invalide. Renvoyez-la-moi : « clé » puis la clé." : "Problème de connexion : " + msg);
-      return;
+    // On essaie chaque modèle ; si Google est surchargé (503) ou limité (429), on réessaie puis on passe au suivant.
+    for (const modele of MODELES) {
+      for (let essai = 0; essai < 2; essai++) {
+        const r = await appelerGemini(modele, corps);
+        const data = await r.json().catch(() => ({}));
+        if (r.ok) {
+          const rep = data.candidates[0].content.parts.map((x) => x.text).join("").replace(/[*#_`]/g, "").trim();
+          historique.push({ role: "model", parts: [{ text: rep }] });
+          dire(rep);
+          return;
+        }
+        derniere = r.status;
+        if (r.status === 400 || r.status === 403) {
+          historique.pop();
+          dire("Ma clé semble invalide. Renvoyez-la-moi : « clé » puis la clé.");
+          return;
+        }
+        if (r.status === 404) break;                       // modèle introuvable : modèle suivant
+        if (r.status === 503 || r.status === 429) await attendre(1500); // surcharge : on patiente puis on réessaie
+        else break;
+      }
     }
-    const rep = data.candidates[0].content.parts.map((p) => p.text).join("").replace(/[*#_`]/g, "").trim();
-    historique.push({ role: "model", parts: [{ text: rep }] });
-    dire(rep);
+    historique.pop();
+    if (derniere === 503 || derniere === 429)
+      dire("Les serveurs de Google sont surchargés en ce moment. Réessayez dans une minute, " + memoire.nom + ".");
+    else
+      dire("Je n'arrive pas à joindre mon cerveau pour l'instant (erreur " + derniere + ").");
   } catch (e) {
     historique.pop();
     dire("Je n'arrive pas à joindre internet.");
